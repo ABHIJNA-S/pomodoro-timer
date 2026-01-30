@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Timer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+    }
+    .card {
+      background: #16213e;
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      text-align: center;
+      min-width: 320px;
+    }
+    .card-title {
+      margin: 0 0 1.25rem;
+      font-size: 1.5rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #eee;
+    }
+    .duration-row {
+      margin-bottom: 1rem;
+    }
+    .duration-row select {
+      padding: 0.4rem 0.75rem;
+      font-size: 1rem;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #eee;
+      cursor: pointer;
+    }
+    .duration-row select:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .timer {
+      font-size: 4rem;
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      margin: 1rem 0 1.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .message {
+      min-height: 1.5em;
+      font-size: 1.25rem;
+      color: #e94560;
+      margin-bottom: 1rem;
+    }
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 0.6rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-start {
+      background: #e94560;
+      color: white;
+      font-weight: 600;
+    }
+    .btn-pause { background: #0f3460; color: #eee; }
+    .btn-reset { background: #533483; color: #eee; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 class="card-title">Abhijna's Pomodoro</h1>
+    <div class="duration-row">
+      <label for="duration">Duration </label>
+      <select id="duration" aria-label="Timer duration in minutes">
+        <option value="15">15 min</option>
+        <option value="25" selected>25 min</option>
+        <option value="45">45 min</option>
+      </select>
+    </div>
+    <div class="timer" id="display">25:00</div>
+    <div class="message" id="message"></div>
+    <div class="controls">
+      <button class="btn-start" id="start">Start</button>
+      <button class="btn-pause" id="pause">Pause</button>
+      <button class="btn-reset" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_MINUTES = 25;
+    let totalSeconds = DEFAULT_MINUTES * 60;
+    let remainingSeconds = totalSeconds;
+    let intervalId = null; // setInterval handle for Start/Pause/Reset
+
+    const display = document.getElementById("display");
+    const messageEl = document.getElementById("message");
+    const durationSelect = document.getElementById("duration");
+    const startBtn = document.getElementById("start");
+    const pauseBtn = document.getElementById("pause");
+    const resetBtn = document.getElementById("reset");
+
+    function applyDuration() {
+      const minutes = parseInt(durationSelect.value, 10);
+      totalSeconds = minutes * 60;
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return m + ":" + (s < 10 ? "0" : "") + s;
+    }
+
+    function updateDisplay() {
+      display.textContent = formatTime(remainingSeconds);
+    }
+
+    function stopTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    }
+
+    function tick() {
+      remainingSeconds--;
+      updateDisplay();
+      if (remainingSeconds <= 0) {
+        stopTimer();
+        messageEl.textContent = "Time's up!"; // show message and stop when done
+        startBtn.disabled = false;
+        pauseBtn.disabled = true;
+        durationSelect.disabled = false;
+      }
+    }
+
+    startBtn.addEventListener("click", function () {
+      if (intervalId) return;
+      messageEl.textContent = "";
+      intervalId = setInterval(tick, 1000); // tick every second
+      startBtn.disabled = true;
+      pauseBtn.disabled = false;
+      durationSelect.disabled = true;
+    });
+
+    pauseBtn.addEventListener("click", function () {
+      stopTimer();
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      durationSelect.disabled = false;
+    });
+
+    resetBtn.addEventListener("click", function () {
+      stopTimer();
+      applyDuration(); // reset to currently selected duration
+      messageEl.textContent = "";
+      startBtn.disabled = false;
+      pauseBtn.disabled = true;
+      durationSelect.disabled = false;
+    });
+
+    durationSelect.addEventListener("change", function () {
+      if (!intervalId) applyDuration(); // when stopped, reset display to selected duration
+    });
+
+    pauseBtn.disabled = true;
+    updateDisplay();
+  </script>
+</body>
+</html>
